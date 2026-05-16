@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: symplifica-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: benefits_api_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  employees-api:
+    build: ./employees-api
+    container_name: symplifica-employees-api
+    ports:
+      - "8080:8080"
+    environment:
+      JWT_SECRET: symplifica_secret_key_2026_para_hmac_sha256_seguridad_maxima_ok
+    depends_on:
+      - postgres
+
+  benefits-api:
+    build: ./benefits-api
+    container_name: symplifica-benefits-api
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres123@postgres:5432/benefits_api_development
+      JWT_SECRET: symplifica_secret_key_2026_para_hmac_sha256_seguridad_maxima_ok
+      RAILS_ENV: development
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./employees-dashboard
+    container_name: symplifica-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - employees-api
+      - benefits-api
+
+volumes:
+  postgres_data:
